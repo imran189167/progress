@@ -1,0 +1,8 @@
+{
+  "appId": "com.imran.progress",
+  "appName": "Progress",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F4F0E6"
+  }
+}
