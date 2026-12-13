@@ -205,10 +205,10 @@ function renderJ(){const v=document.getElementById("jv"),g=id=>document.getEleme
  h+=`<div class="card pad"><div class="fl" style="margin-top:0"><input type="text" id="jn" placeholder="${t("jname")}"><select id="jt">${Object.keys(TY).map(k=>`<option value="${k}">${TY[k][S.lang]}</option>`).join("")}</select></div><div class="fl" style="margin-bottom:0"><label>${t("jdate")} <input type="date" id="jd" max="${td()}"></label><label>${t("jexam")} <input type="date" id="jx"></label><button class="btn" id="ja">${t("add")}</button></div></div>`;
  if(!J.length)h+=`<div class="empty">${t("jnone")}</div>`;
  [...J].sort((a,b)=>b.date.localeCompare(a.date)).forEach(j=>{const[y,m,d]=j.date.split("-").map(Number);
-  h+=`<div class="card pad jr" data-j="${j.id}"><div class="t"><b>${esc(j.name)}</b><span>${TY[j.type][S.lang]} · ${new Date(y,m-1,d).toLocaleDateString(S.lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium"})}</span>${jx(j)}</div><div class="dbox"><b>${num(dd(j.date))}</b><span>${t("jday")}</span></div>${j.ex?`<div class="dbox"><b>${num(daysTo(j.ex))}</b><span>${t("jleft")}</span></div>`:""}<label class="tk ${j.done?"on":""}"><input type="checkbox" class="ck" data-k="done" ${j.done?"checked":""}>${t("jdn")}</label><label class="tk ${j.att?"on":""}"><input type="checkbox" class="ck" data-k="att" ${j.att?"checked":""}>${t("jat")}</label><label class="tk ${j.miss?"on":""}"><input type="checkbox" class="ck" data-k="miss" ${j.miss?"checked":""}>${t("jms")}</label><button class="btn g" data-plan="1" style="padding:3px 12px">${t("plan")}</button><button class="x" data-del="1" title="${t("rm")}">×</button></div>`});
+  h+=`<div class="card pad jr" data-j="${j.id}"><div class="t"><b>${esc(j.name)}</b><span>${TY[j.type][S.lang]} · ${new Date(y,m-1,d).toLocaleDateString(S.lang==="bn"?"bn-BD":"en-GB",{dateStyle:"medium"})}</span>${jx(j)}</div><div class="dbox"><b>${num(dd(j.date))}</b><span>${t("jday")}</span></div>${j.ex?`<div class="dbox"><b>${num(daysTo(j.ex))}</b><span>${t("jleft")}</span></div>`:""}<label class="tk ${j.done?"on":""}"><input type="checkbox" class="ck" data-k="done" ${j.done?"checked":""}>${t("jdn")}</label><label class="tk ${j.att?"on":""}"><input type="checkbox" class="ck" data-k="att" ${j.att?"checked":""}>${t("jat")}</label><label class="tk ${j.miss?"on":""}"><input type="checkbox" class="ck" data-k="miss" ${j.miss?"checked":""}>${t("jms")}</label><button class="x" data-del="1" title="${t("rm")}">×</button></div>`});
  v.innerHTML=h;g("jn").value=pv.n;g("jt").value=pv.t;g("jd").value=pv.d||td()}
 const jvEl=document.getElementById("jv");
-jvEl.addEventListener("click",e=>{const b=e.target;if(b.id==="ja"){const n=document.getElementById("jn").value.trim(),d=document.getElementById("jd").value||td();if(!n)return;J.push({id:uid(),name:n,type:document.getElementById("jt").value,date:d,ex:document.getElementById("jx").value||"",done:false,att:false});document.getElementById("jn").value="";saveJ();renderJ()}else if(b.dataset.plan){const j=J.find(x=>x.id===b.closest("[data-j]").dataset.j);gotoChat(t("planq").replace("{j}",j.name+(j.ex?" ("+j.ex+")":"")))}else if(b.dataset.del){const id=b.closest("[data-j]").dataset.j;J=J.filter(x=>x.id!==id);saveJ();renderJ()}});
+jvEl.addEventListener("click",e=>{const b=e.target;if(b.id==="ja"){const n=document.getElementById("jn").value.trim(),d=document.getElementById("jd").value||td();if(!n)return;J.push({id:uid(),name:n,type:document.getElementById("jt").value,date:d,ex:document.getElementById("jx").value||"",done:false,att:false});document.getElementById("jn").value="";saveJ();renderJ()}else if(b.dataset.del){const id=b.closest("[data-j]").dataset.j;J=J.filter(x=>x.id!==id);saveJ();renderJ()}});
 jvEl.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;const j=J.find(x=>x.id===e.target.closest("[data-j]").dataset.j);j[k]=e.target.checked;saveJ();renderJ()});
 jvEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="jn")document.getElementById("ja").click()});
 Object.assign(T.bn,{tabC:"এআই টিচার",tabT:"এআই এক্সামিনার",tabJ:"জব",img:"📎 ফাইল",jap:"আবেদন করেছি",jdn:"পরীক্ষা শেষ",jat:"অংশ নিয়েছি",jname:"চাকরির নাম",jdate:"আবেদনের তারিখ",jday:"দিন আগে",jnone:"এখনও কোনো জব যোগ করা হয়নি।",ask:"ইমরান, যেকোনো কিছু জিজ্ঞেস করুন…"});
@@ -338,11 +338,11 @@ async function pdfShow(blob,bd){if(!window.pdfjsLib)throw 0;pdfjsLib.GlobalWorke
 async function fview(id){let f=null;try{f=await fGet(id)}catch(e){}if(!f)return;const o=document.createElement("div"),urls=[];o.className="fv";
  o.innerHTML=`<div class="fh"><b style="flex:1;overflow-wrap:anywhere">${esc(f.name)}</b><button class="btn g" id="fcl" style="padding:4px 14px">${t("sclose")}</button></div><div class="fb" id="fbd"></div>`;
  document.body.appendChild(o);const bd=o.querySelector("#fbd");o.querySelector("#fcl").onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));o.remove()};
- try{if(/^image\//.test(f.type)){const u=URL.createObjectURL(f.blob);urls.push(u);bd.innerHTML=`<img src="${u}" alt="" style="max-width:100%;display:block;margin:0 auto">`}
+ try{if(/^image\//.test(f.type)){const u=URL.createObjectURL(f.blob);urls.push(u);bd.innerHTML=`<img src="${u}" alt="" style="width:100%;display:block;margin:0 auto">`}
   else if(/^(audio|video)\//.test(f.type)){const u=URL.createObjectURL(f.blob);urls.push(u);bd.innerHTML=/^audio/.test(f.type)?`<audio controls src="${u}" style="width:100%"></audio>`:`<video controls src="${u}" style="max-width:100%"></video>`}
   else if(/^text\//.test(f.type)||/\.(txt|md|csv|json)$/i.test(f.name)){bd.innerHTML=`<pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${esc((await f.blob.text()).slice(0,300000))}</pre>`}
   else if(/pdf/.test(f.type)||/\.pdf$/i.test(f.name)){await pdfShow(f.blob,bd)}
-  else bd.innerHTML=`<div class="empty">${t("fno")}</div>`}catch(e){bd.innerHTML=`<div class="empty">${t("fno")}</div>`}}
+  else bd.innerHTML=`<div class="empty">${t("fno")}</div>`;pinchZoom(bd)}catch(e){bd.innerHTML=`<div class="empty">${t("fno")}</div>`}}
 async function chkUpd(){const e=document.getElementById("upr");if(!e)return;e.textContent="…";try{const r=await fetch("https://api.github.com/repos/"+window.UPDATE_REPO+"/releases/latest"),d=await r.json(),n=+String(d.tag_name||"").replace(/\D/g,"");
  if(n>(window.APP_VERSION||1)){e.innerHTML=`<a href="${esc(d.html_url)}" target="_blank" rel="noopener" style="color:var(--ac)">⬇ ${t("updnew")} (${num(n)})</a>`}else e.textContent=t("updok")}catch(x){e.textContent=t("err")}}
 Object.assign(T.bn,{tabF:"ফাইল",fadd:"ফাইল",fnote:"বিষয় অনুযায়ী ফাইল রাখুন, ছবি, পিডিএফ, টেক্সট, অডিও বা ভিডিও অ্যাপের ভেতরেই পড়তে পারবেন। ফাইল শুধু এই ডিভাইসে সংরক্ষিত থাকে।",fnone:"এই বিষয়ে এখনও কোনো ফাইল নেই।",fno:"এই ধরনের ফাইলের প্রিভিউ সম্ভব নয়।",ffail:"ফাইল সেভ করা যায়নি, জায়গা কম থাকতে পারে।",ver:"ভার্সন",upd:"আপডেট আছে কি দেখুন",updnew:"নতুন ভার্সন নামান",updok:"আপনি সর্বশেষ ভার্সনে আছেন",err:"কিছু একটা সমস্যা হয়েছে, আবার চেষ্টা করুন।"});
@@ -350,4 +350,18 @@ Object.assign(T.en,{tabF:"Files",fadd:"Add",fnote:"Keep files by subject and rea
 render();
 Promise.race([cloud(),new Promise(r=>setTimeout(r,4000))]).then(()=>{if(!P&&!document.querySelector(".ob"))ob()});
 setV("p");
+
+function pinchZoom(bd){const z=document.createElement("div");z.style.width="100%";while(bd.firstChild)z.appendChild(bd.firstChild);bd.appendChild(z);bd.style.touchAction="pan-x pan-y";bd.style.overflow="auto";let s=1,d0=0,s0=1,lt=0;
+ const set=(n,cx,cy)=>{n=Math.max(1,Math.min(5,n));const r=n/s,rc=bd.getBoundingClientRect(),x=cx-rc.left,y=cy-rc.top;z.style.width=n*100+"%";bd.scrollLeft=(bd.scrollLeft+x)*r-x;bd.scrollTop=(bd.scrollTop+y)*r-y;s=n};
+ bd.addEventListener("touchstart",e=>{if(e.touches.length===2){d0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);s0=s}else if(e.touches.length===1){const n=Date.now(),p=e.touches[0];if(n-lt<300){set(s>1.2?1:2.5,p.clientX,p.clientY);e.preventDefault()}lt=n}},{passive:false});
+ bd.addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){e.preventDefault();const a=e.touches[0],b=e.touches[1];set(s0*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/d0,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}},{passive:false});
+ bd.addEventListener("touchend",e=>{if(e.touches.length<2)d0=0})}
+(function(){let n=0,skip=0,tp=false;const _sv=setV;
+ setV=function(v){const was=V;_sv(v);if(was==="p"&&v!=="p"&&!tp){history.pushState({t:1},"");tp=true}else if(v==="p"&&tp){tp=false;skip++;history.back()}};
+ const isO=x=>x.nodeType===1&&x.matches&&x.matches(".fv,.dwbd");
+ new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(x=>{if(isO(x)){history.pushState({o:1},"");n++}});m.removedNodes.forEach(x=>{if(isO(x)&&!x.__bk&&n>0){n--;skip++;history.back()}})})).observe(document.body,{childList:true});
+ addEventListener("popstate",()=>{if(skip>0){skip--;return}
+  const c=[...document.querySelectorAll(".fv,.dwbd")].filter(o=>o.querySelector("#fcl,#s9"));
+  if(c.length){const o=c[c.length-1];o.__bk=1;n=Math.max(0,n-1);o.querySelector("#fcl,#s9").click();return}
+  if(tp){tp=false;_sv("p")}})})();
 </script></body></html>
